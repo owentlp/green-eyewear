@@ -164,6 +164,7 @@ h3,.h3{font-size:22px;line-height:1.3;letter-spacing:0}
 .slices figure{margin:0}.slices svg{display:block;height:clamp(170px,24vw,300px);max-width:100%;margin:0 auto 16px}
 .slices figcaption{font-weight:500;line-height:1.35}
 .sizes{position:relative;height:120px}.sizes p{position:absolute;translate:-50% 0;width:max-content;max-width:40%;text-align:center;font-weight:500;line-height:1.3}
+.side{display:block;width:100%;height:auto;margin-top:clamp(12px,3vw,40px)}
 .sizes b{display:block;font-size:clamp(28px,4.4vw,48px);font-weight:500;line-height:1.2}
 /* Before the script runs, show one frame, not seven */
 .slide~.slide{visibility:hidden}
