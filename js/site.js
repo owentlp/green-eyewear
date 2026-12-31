@@ -11,7 +11,7 @@
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && top.classList.contains('open')) { menu.click(); menu.focus(); } });
 
-  // "Open now, until 5" in the menu, always on Peterborough time
+  // "Open now, until 5" on the Visit page, always on Peterborough time
   const CLOSED = [];   // days off, as 'YYYY-MM-DD'. Holidays are already covered below.
   const openNow = (date = new Date()) => {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(date).map(o => [o.type, o.value]));
@@ -31,7 +31,7 @@
   };
   const sign = document.querySelector('.open-now');
   const flip = () => { const [text, yes] = openNow(); sign.textContent = text; sign.classList.toggle('yes', !!yes); };
-  flip(); setInterval(flip, 60000);
+  if (sign) { flip(); setInterval(flip, 60000); }
   window.openNow = openNow;
 
   // Visitor counting with GoatCounter: no cookies. Put the site code between the quotes to turn it on.
