@@ -76,6 +76,7 @@ h3,.h3{font-size:22px;line-height:1.3;letter-spacing:0}
 .frames img{width:100%;height:auto;aspect-ratio:760/360;mix-blend-mode:multiply;transition:transform .25s;margin-bottom:12px}
 .frames a:hover img{transform:scale(1.05)}
 .five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.shop img{display:block;width:100%;height:auto;margin-bottom:20px}
 .people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .people img{width:100%;aspect-ratio:4/5;object-fit:cover}
 .two-up{grid-template-columns:repeat(2,minmax(0,1fr))}.three-up{grid-template-columns:repeat(3,minmax(0,1fr))}
