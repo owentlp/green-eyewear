@@ -142,20 +142,18 @@ h3,.h3{font-size:22px;line-height:1.3;letter-spacing:0}
 /* Footer: the details, then the shop's own sign */
 .foot{display:flex;flex-direction:column;overflow:hidden;background:#fff}
 .foot>img{order:2;width:100%;height:auto;aspect-ratio:2560/650;object-fit:cover;object-position:50% 50%}
-.foot .in{padding:36px var(--side) 40px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;font-weight:500;font-size:18px;line-height:1.5}
+.foot .in{padding:32px var(--side) 36px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;font-weight:500;font-size:18px;line-height:1.5}
 .foot a{text-decoration:none}.foot a:hover{color:var(--deep)}
-.foot .l{display:flex;gap:clamp(28px,4.4vw,72px)}
+.foot .l{display:flex;flex-direction:column;gap:16px}
 .foot .r{display:flex;flex-direction:column;align-items:flex-end;gap:18px}
-.foot nav{display:flex;gap:clamp(20px,2.2vw,32px)}
+.foot nav{text-align:right}
 .foot nav a{display:block;font-size:24px;line-height:1.3}
 .foot .r img{width:150px;height:auto}
-@media(max-width:1060px){.foot .l{flex-direction:column;gap:18px}}
 @media(max-width:860px){
   .foot>img{width:144.2%;max-width:none;margin-left:-24.8%}
   .foot .in{align-items:stretch;gap:16px;padding:40px var(--side);font-size:clamp(14.5px,4.1vw,17px)}
   .foot .l{justify-content:space-between;flex:none}
   .foot .r{flex-direction:column;justify-content:space-between;gap:22px}
-  .foot nav{display:block;text-align:right}
   .foot nav a{font-size:clamp(17px,4.9vw,20px);line-height:1.75}
   .foot nav a:first-child{margin-top:-.35em}
   .foot .r img{width:clamp(96px,28vw,120px)}
