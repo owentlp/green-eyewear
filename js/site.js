@@ -52,7 +52,7 @@
     const slides = [...stage.querySelectorAll('.slide')], n = slides.length;
     const words = slides.map(s => [...s.querySelectorAll('.lens span')]);
     const link = document.querySelector('.pick a');
-    let x = still ? 0 : -1, goal = 0, raf = 0, last = 0, first = !still;
+    let x = still ? 0 : -1, v = 0, goal = 0, raf = 0, last = 0, first = !still, pull = 5.8;
 
     const wrap = d => ((d % n) + n * 1.5) % n - n / 2;   // shortest way round the loop
     const draw = () => {
@@ -72,26 +72,37 @@
       slides.forEach(o => o.tabIndex = o === s ? 0 : -1);
       slides.forEach(o => o.setAttribute('aria-hidden', o !== s));
     };
+    // A soft spring: starts gently, slows gently, never overshoots, and keeps any speed it already has
     const tick = t => {
-      const dt = Math.min(400, t - last || 16); last = t;
-      x += (goal - x) * (1 - Math.exp(-dt / (first ? 420 : 170)));
-      if (Math.abs(goal - x) < .0005) { x = goal; raf = 0; first = false; draw(); return; }
+      const dt = Math.min(.034, Math.max(.001, (t - last) / 1000)); last = t;
+      const w = first ? 4 : pull, d = x - goal, k = (v + w * d) * dt, e = Math.exp(-w * dt);
+      x = goal + (d + k) * e; v = (v - w * k) * e;
+      if (Math.abs(goal - x) < .0004 && Math.abs(v) < .004) { x = goal; v = 0; raf = 0; first = false; draw(); return; }
       draw(); raf = requestAnimationFrame(tick);
     };
-    const go = g => { goal = g; label(); if (still) { x = goal; draw(); } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const go = (g, w = 5.8) => { goal = g; pull = w; label(); if (still) { x = goal; draw(); } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
 
-    let from = null, moved = false;
-    stage.addEventListener('pointerdown', e => { if (e.button) return; from = { px: e.clientX, x }; moved = false; });
+    let from = null, moved = false, trail = [];
+    const wide = () => Math.max(stage.offsetWidth * 1.04, innerWidth);
+    stage.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary) return; from = { px: e.clientX, x, start: x }; moved = false; trail = []; });
     addEventListener('pointermove', e => {
-      if (!from) return;
-      const dx = e.clientX - from.px;
-      if (!moved && Math.abs(dx) < 7) return;
-      if (!moved) { moved = true; first = false; cancelAnimationFrame(raf); raf = 0; stage.classList.add('drag'); }
-      x = from.x - dx / Math.max(stage.offsetWidth * 1.04, innerWidth); draw();
+      if (!from || !e.isPrimary) return;
+      if (!moved) {
+        if (Math.abs(e.clientX - from.px) < 6) return;
+        moved = true; first = false; v = 0; cancelAnimationFrame(raf); raf = 0; stage.classList.add('drag');
+        from.px = e.clientX; from.x = from.start = x;   // pick it up where it is, with no jump
+      }
+      x = from.x - (e.clientX - from.px) / wide(); draw();
+      trail.push([e.timeStamp, x]); while (trail.length > 2 && e.timeStamp - trail[0][0] > 90) trail.shift();
     });
-    const drop = () => {
+    const drop = e => {
       if (!from) return;
-      if (moved) { const d = x - from.x, base = Math.round(from.x); go(Math.abs(d) > .1 ? base + Math.sign(d) * Math.max(1, Math.round(Math.abs(d))) : base); }
+      if (moved) {
+        const a = trail[0], z = trail[trail.length - 1], dt = z && a ? (z[0] - a[0]) / 1000 : 0;
+        v = dt > .01 && e.timeStamp - z[0] < 80 ? Math.max(-4, Math.min(4, (z[1] - a[1]) / dt)) : 0;
+        const base = Math.round(from.start), d = x - base;
+        go(Math.abs(d) > .5 ? Math.round(x) : Math.abs(v) > .35 ? base + Math.sign(v) : Math.abs(d) > .18 ? base + Math.sign(d) : base, 6.2);
+      }
       from = null; stage.classList.remove('drag');
     };
     addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
@@ -104,6 +115,8 @@
     });
     addEventListener('resize', draw);
     draw(); label();
+    // have every frame ready to paint, so the first swipe doesn't stutter
+    addEventListener('load', () => slides.forEach(o => o.querySelector('img').decode?.().catch(() => {})));
     const img = slides[0].querySelector('img'), start = () => setTimeout(() => go(0), 450);
     if (!still) img.complete ? start() : (img.onload = img.onerror = start);
   }
