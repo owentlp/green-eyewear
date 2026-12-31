@@ -138,24 +138,6 @@
     };
     picks.forEach(b => b.addEventListener('click', () => { picks.forEach(o => o.setAttribute('aria-pressed', o === b)); show(); }));
     sun.addEventListener('input', show); show();
-
-    // Swipe, drag or use the arrows to try the colour on another frame
-    const look = document.querySelector('.look'), ons = [...look.children], name = document.querySelector('.tryon .pick a');
-    const at = () => Math.round(look.scrollLeft / look.clientWidth);
-    const to = i => look.scrollTo({ left: (i + ons.length) % ons.length * look.clientWidth, behavior: still ? 'auto' : 'smooth' });
-    look.addEventListener('scroll', () => { const o = ons[at()]; name.textContent = o.dataset.brand; name.href = o.dataset.href; }, { passive: true });
-    document.querySelector('.tryon .prev').addEventListener('click', () => to(at() - 1));
-    document.querySelector('.tryon .next').addEventListener('click', () => to(at() + 1));
-    look.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); to(at() + d); } });
-    let grab = null;   // touch scrolls by itself; this is for a mouse
-    look.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) grab = { x: e.clientX, left: look.scrollLeft, i: at() }; });
-    addEventListener('pointermove', e => { if (grab) { look.classList.add('drag'); look.scrollLeft = grab.left - (e.clientX - grab.x); } });
-    addEventListener('pointerup', e => {
-      if (!grab) return;
-      const dx = e.clientX - grab.x, i = grab.i; grab = null;
-      if (Math.abs(dx) > 5) to(Math.max(0, Math.min(ons.length - 1, i - (Math.abs(dx) > 50 ? Math.sign(dx) : 0))));
-      setTimeout(() => look.classList.remove('drag'), still ? 0 : 500);
-    });
   }
 
   // Silent background clips play only on screen, and never for people who asked for less motion
